@@ -14,14 +14,24 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-RAIZ = Path(__file__).parent
-sys.path.insert(0, str(RAIZ / "src"))
-
-import motor  # noqa: E402
-import reporte  # noqa: E402
-
 st.set_page_config(page_title="Proyección de facturación · Hospital Local de Yotoco",
                    page_icon="🏥", layout="wide")
+
+# Busca motor.py y reporte.py en src/ o en la raíz del repositorio
+RAIZ = Path(__file__).resolve().parent
+for carpeta in (RAIZ / "src", RAIZ):
+    if str(carpeta) not in sys.path:
+        sys.path.insert(0, str(carpeta))
+try:
+    import motor  # noqa: E402
+    import reporte  # noqa: E402
+except Exception as e:  # muestra el problema en pantalla en lugar de "Oh no"
+    st.error(f"No se pudieron cargar los módulos de la aplicación: {type(e).__name__}: {e}")
+    archivos = sorted(str(p.relative_to(RAIZ)) for p in RAIZ.rglob("*")
+                      if p.is_file() and ".git" not in p.parts)
+    st.write("Archivos encontrados en el repositorio:", archivos)
+    st.info("Verifique que existan src/motor.py, src/reporte.py y requirements.txt en la raíz.")
+    st.stop()
 
 LOGO1_DEFECTO = RAIZ / "assets" / "logo1.png"
 LOGO2_DEFECTO = RAIZ / "assets" / "logo2.png"
